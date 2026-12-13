@@ -20,6 +20,7 @@ from cq_artifacts.heatset_boss_dims import (
     DEFAULT_PLATE_LENGTH_MM,
     DEFAULT_PLATE_THICKNESS_MM,
     DEFAULT_PLATE_WIDTH_MM,
+    MIN_BLIND_FLOOR_MM,
     INSERT_SERIES,
     RUTHEX_RX_M3X5_7,
     HeatsetBoss,
@@ -148,12 +149,36 @@ class HeatsetBossDimsTests(unittest.TestCase):
         self.assertIsInstance(flush, Err)
         self.assertEqual(flush.error.field, "hole_depth")
         floored = make_heatset_boss(
-            *_defaults(plate_thickness=3, boss_height=3.8, hole_depth=6.7)
+            *_defaults(plate_thickness=3, boss_height=4.5, hole_depth=6.7)
         )
         self.assertIsInstance(floored, Ok)
+        self.assertAlmostEqual(
+            floored.value.plate_thickness_mm + floored.value.boss_height_mm - floored.value.hole_depth_mm,
+            MIN_BLIND_FLOOR_MM,
+        )
         touching = make_heatset_boss(*_defaults(boss_diameter=20))
         self.assertIsInstance(touching, Err)
         self.assertEqual(touching.error.field, "boss_diameter")
+
+    def test_blind_floor_is_at_least_0_8_mm(self):
+        # Non-standard FDM/B-rep floor. Not ISO and not a ruthex figure.
+        self.assertEqual(MIN_BLIND_FLOOR_MM, 0.8)
+        stack = DEFAULT_PLATE_THICKNESS_MM + DEFAULT_BOSS_HEIGHT_MM
+        almost_through = make_heatset_boss(*_defaults(hole_depth=stack - 1e-9))
+        self.assertIsInstance(almost_through, Err)
+        self.assertIs(almost_through.error.code, HeatsetBossDenyCode.DOES_NOT_FIT)
+        self.assertEqual(almost_through.error.field, "hole_depth")
+        for floor in (0.79, 0.1):
+            with self.subTest(floor=floor):
+                found = make_heatset_boss(*_defaults(hole_depth=stack - floor))
+                self.assertIsInstance(found, Err)
+                self.assertEqual(found.error.field, "hole_depth")
+        exact = make_heatset_boss(*_defaults(hole_depth=stack - MIN_BLIND_FLOOR_MM))
+        self.assertIsInstance(exact, Ok)
+        self.assertAlmostEqual(
+            exact.value.plate_thickness_mm + exact.value.boss_height_mm - exact.value.hole_depth_mm,
+            MIN_BLIND_FLOOR_MM,
+        )
 
     def test_unknown_series_names_the_known_ids(self):
         found = make_heatset_boss(*_defaults(insert_series="ruthex-m3x5x4-voron"))

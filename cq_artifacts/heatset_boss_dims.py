@@ -27,8 +27,10 @@ is extra stock.
 
 The plate is centred on the origin. The boss rises from the +Z face.
 The boss must lie strictly inside the plate. The blind hole must be at
-least the series minimum depth and strictly shorter than the plate
-thickness plus the boss height. The radial wall
+least the series minimum depth and must leave a floor of at least
+``MIN_BLIND_FLOOR_MM`` (0.8 mm). That floor is a non-standard FDM/B-rep
+limit, not an ISO dimension and not a ruthex figure. A thinner floor
+collapses into a through hole when the solid is built. The radial wall
 ``(boss_diameter - hole_diameter) / 2`` must be at least the series
 minimum.
 """
@@ -100,6 +102,10 @@ DEFAULT_BOSS_HEIGHT_MM = 7.0
 DEFAULT_PLATE_LENGTH_MM = 20.0
 DEFAULT_PLATE_WIDTH_MM = 20.0
 DEFAULT_PLATE_THICKNESS_MM = 3.0
+# Non-standard FDM/B-rep minimum floor under the blind hole. Not ISO
+# and not a ruthex dimension. CadQuery turns a thinner floor into a
+# through hole. The same limit is used for a blind ``boss`` hole.
+MIN_BLIND_FLOOR_MM = 0.8
 
 Field = Literal[
     "insert_series",
@@ -201,12 +207,14 @@ def make_heatset_boss(
     message lists the known ids. Sizes are strictly positive and finite.
     The radial wall must be at least the series minimum. The boss must
     lie strictly inside the plate. The hole depth must be at least the
-    series minimum and strictly less than the stack height.
+    series minimum and must leave at least ``MIN_BLIND_FLOOR_MM`` of
+    solid under the hole. The floor comparison allows 1e-9 mm so an
+    exact 0.8 mm floor is accepted.
 
     A thin wall and a boss that does not fit the plate are both reported
-    on ``boss_diameter``. A shallow hole and a hole that reaches the
-    bottom face are both reported on ``hole_depth``. The wall is checked
-    first.
+    on ``boss_diameter``. A shallow hole and a hole whose floor is
+    thinner than the minimum are both reported on ``hole_depth``. The
+    wall is checked first, then the series minimum depth, then the floor.
     """
     series = _series(insert_series)
     if isinstance(series, Err):
@@ -245,7 +253,7 @@ def make_heatset_boss(
     if depth_mm.value < series.value.min_hole_depth_mm:
         return Err(HeatsetBossDeny(HeatsetBossDenyCode.DOES_NOT_FIT, "hole_depth", hole_depth))
     stack = thickness_mm.value + boss_height_mm.value
-    if depth_mm.value >= stack:
+    if not _blind_floor_ok(stack, depth_mm.value):
         return Err(HeatsetBossDeny(HeatsetBossDenyCode.DOES_NOT_FIT, "hole_depth", hole_depth))
 
     return Ok(
@@ -261,6 +269,16 @@ def make_heatset_boss(
             wall,
         )
     )
+
+
+def _blind_floor_ok(stack_mm: float, hole_depth_mm: float) -> bool:
+    """True when the remaining floor is at least the FDM/B-rep minimum.
+
+    ``1e-9`` mm keeps an exact ``MIN_BLIND_FLOOR_MM`` floor from failing
+    on IEEE-754 rounding. It is not an ISO or ruthex allowance.
+    """
+    floor_mm = stack_mm - hole_depth_mm
+    return floor_mm >= MIN_BLIND_FLOOR_MM - 1e-9
 
 
 def _series(value: object) -> Result[InsertSeries, HeatsetBossDeny]:

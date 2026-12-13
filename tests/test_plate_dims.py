@@ -21,6 +21,11 @@ from cq_artifacts.plate_dims import (
     DEFAULT_PITCH_Y_MM,
     DEFAULT_THICKNESS_MM,
     DEFAULT_WIDTH_MM,
+    MAX_HOLES_PER_AXIS,
+    MAX_TOTAL_HOLES,
+    MIN_EDGE_MARGIN_MM,
+    MIN_HOLE_WEB_MM,
+    MIN_PLATE_THICKNESS_MM,
     Plate,
     PlateDenyCode,
     edge_margin_mm,
@@ -30,6 +35,12 @@ from cq_artifacts.plate_dims import (
     volume_mm3,
 )
 from cq_artifacts.through_hole_dims import DEFAULT_HOLE_DIAMETER_MM as THROUGH_HOLE_MM
+
+
+def _length_for_margin(margin_mm: float) -> float:
+    """Plate length whose X margin matches ``margin_mm`` on the default 2-by-20 mm grid."""
+    outer = max(abs(offset) for offset in hole_axis_offsets_mm(DEFAULT_NX, DEFAULT_PITCH_X_MM))
+    return 2.0 * (margin_mm + outer + DEFAULT_HOLE_DIAMETER_MM / 2.0)
 
 
 def _defaults(**overrides):
@@ -111,17 +122,21 @@ class PlateDimsTests(unittest.TestCase):
         self.assertIsInstance(touching_pitch, Err)
         self.assertIs(touching_pitch.error.code, PlateDenyCode.DOES_NOT_FIT)
         self.assertEqual(touching_pitch.error.field, "pitch_x")
-        clear_pitch = make_plate(*_defaults(pitch_x=3.5))
+        clear_pitch = make_plate(*_defaults(pitch_x=DEFAULT_HOLE_DIAMETER_MM + MIN_HOLE_WEB_MM))
         self.assertIsInstance(clear_pitch, Ok)
 
         # Outer hole centre is at 10 mm and the radius is 1.7 mm, so 23 mm
-        # cuts the hole and 24 mm leaves a positive margin.
-        self.assertLessEqual(edge_margin_mm(23.0, 2, 20.0, 3.4), 0.0)
+        # cuts the hole. The accepted length is the 0.5 mm minimum margin.
+        self.assertLess(edge_margin_mm(23.0, 2, 20.0, 3.4), MIN_EDGE_MARGIN_MM)
         on_the_edge = make_plate(*_defaults(length=23))
         self.assertIsInstance(on_the_edge, Err)
         self.assertEqual(on_the_edge.error.field, "length")
-        self.assertGreater(edge_margin_mm(24.0, 2, 20.0, 3.4), 0.0)
-        inside = make_plate(*_defaults(length=24))
+        inside_length = _length_for_margin(MIN_EDGE_MARGIN_MM)
+        self.assertGreaterEqual(
+            edge_margin_mm(inside_length, 2, 20.0, 3.4),
+            MIN_EDGE_MARGIN_MM - 1e-9,
+        )
+        inside = make_plate(*_defaults(length=inside_length))
         self.assertIsInstance(inside, Ok)
 
     def test_deny_codes_in_field_order(self):
@@ -166,6 +181,74 @@ class PlateDimsTests(unittest.TestCase):
                 self.assertIsInstance(found, Err)
                 self.assertIs(found.error.code, code)
                 self.assertEqual(found.error.field, field)
+
+    def test_thickness_margin_web_and_hole_count_bounds(self):
+        # Non-standard FDM/B-rep bounds. 1e-9 mm keeps an exact bound accepted.
+        self.assertEqual(MIN_PLATE_THICKNESS_MM, 0.5)
+        self.assertEqual(MIN_EDGE_MARGIN_MM, 0.5)
+        self.assertEqual(MIN_HOLE_WEB_MM, 0.5)
+        self.assertEqual(MAX_HOLES_PER_AXIS, 20)
+        self.assertEqual(MAX_TOTAL_HOLES, 100)
+
+        for thickness in (1e-6, 0.49):
+            with self.subTest(thickness=thickness):
+                found = make_plate(*_defaults(thickness=thickness))
+                self.assertIsInstance(found, Err)
+                self.assertIs(found.error.code, PlateDenyCode.DOES_NOT_FIT)
+                self.assertEqual(found.error.field, "thickness")
+        accepted_thickness = make_plate(*_defaults(thickness=MIN_PLATE_THICKNESS_MM))
+        self.assertIsInstance(accepted_thickness, Ok)
+
+        for margin in (1e-9, 0.49):
+            with self.subTest(margin=margin):
+                found = make_plate(*_defaults(length=_length_for_margin(margin)))
+                self.assertIsInstance(found, Err)
+                self.assertIs(found.error.code, PlateDenyCode.DOES_NOT_FIT)
+                self.assertEqual(found.error.field, "length")
+        accepted_margin = make_plate(*_defaults(length=_length_for_margin(MIN_EDGE_MARGIN_MM)))
+        self.assertIsInstance(accepted_margin, Ok)
+        self.assertGreaterEqual(
+            edge_margin_mm(
+                accepted_margin.value.length_mm,
+                accepted_margin.value.nx,
+                accepted_margin.value.pitch_x_mm,
+                accepted_margin.value.hole_diameter_mm,
+            ),
+            MIN_EDGE_MARGIN_MM - 1e-9,
+        )
+
+        hole = DEFAULT_HOLE_DIAMETER_MM
+        for extra in (1e-9, 0.49):
+            with self.subTest(web=extra):
+                found = make_plate(*_defaults(pitch_x=hole + extra))
+                self.assertIsInstance(found, Err)
+                self.assertIs(found.error.code, PlateDenyCode.DOES_NOT_FIT)
+                self.assertEqual(found.error.field, "pitch_x")
+        accepted_web = make_plate(*_defaults(pitch_x=hole + MIN_HOLE_WEB_MM))
+        self.assertIsInstance(accepted_web, Ok)
+        self.assertGreaterEqual(
+            accepted_web.value.pitch_x_mm - accepted_web.value.hole_diameter_mm,
+            MIN_HOLE_WEB_MM - 1e-9,
+        )
+
+        huge = (
+            ({"nx": 30, "ny": 30}, "nx"),
+            ({"nx": 21, "ny": 1}, "nx"),
+            ({"nx": 11, "ny": 10}, "ny"),
+            ({"nx": 10**400}, "nx"),
+        )
+        for overrides, field in huge:
+            with self.subTest(overrides=overrides):
+                found = make_plate(*_defaults(**overrides))
+                self.assertIsInstance(found, Err)
+                self.assertIs(found.error.code, PlateDenyCode.DOES_NOT_FIT)
+                self.assertEqual(found.error.field, field)
+        # 10 by 10 is 100 holes, the total cap, on a plate large enough for the web and margin.
+        full = make_plate(
+            *_defaults(length=200, width=200, nx=10, ny=10, pitch_x=20, pitch_y=20)
+        )
+        self.assertIsInstance(full, Ok)
+        self.assertEqual(full.value.nx * full.value.ny, MAX_TOTAL_HOLES)
 
     def test_deny_message(self):
         found = make_plate(*_defaults(length=20))

@@ -18,6 +18,7 @@ from cq_artifacts.boss_dims import (
     DEFAULT_PLATE_THICKNESS_MM,
     DEFAULT_PLATE_WIDTH_MM,
     HOLE_DIAMETER_MM,
+    MIN_BLIND_FLOOR_MM,
     Boss,
     BossDenyCode,
     boss_deny_message,
@@ -117,8 +118,36 @@ class BossDimsTests(unittest.TestCase):
         pierced = make_boss(*_defaults(hole_depth=9))
         self.assertIsInstance(pierced, Err)
         self.assertEqual(pierced.error.field, "hole_depth")
-        short = make_boss(*_defaults(hole_depth=8.9))
-        self.assertIsInstance(short, Ok)
+        thin = make_boss(*_defaults(hole_depth=8.9))
+        self.assertIsInstance(thin, Err)
+        self.assertEqual(thin.error.field, "hole_depth")
+        exact = make_boss(*_defaults(hole_depth=9 - MIN_BLIND_FLOOR_MM))
+        self.assertIsInstance(exact, Ok)
+
+    def test_blind_floor_is_at_least_0_8_mm(self):
+        # Non-standard FDM/B-rep floor. Not an ISO dimension. A through hole has no floor.
+        self.assertEqual(MIN_BLIND_FLOOR_MM, 0.8)
+        through = make_boss(*_defaults(hole_depth=None))
+        self.assertIsInstance(through, Ok)
+        self.assertIsNone(through.value.hole_depth_mm)
+        stack = DEFAULT_PLATE_THICKNESS_MM + DEFAULT_BOSS_HEIGHT_MM
+        almost_through = make_boss(*_defaults(hole_depth=stack - 1e-9))
+        self.assertIsInstance(almost_through, Err)
+        self.assertIs(almost_through.error.code, BossDenyCode.DOES_NOT_FIT)
+        self.assertEqual(almost_through.error.field, "hole_depth")
+        for floor in (0.79, 0.1):
+            with self.subTest(floor=floor):
+                found = make_boss(*_defaults(hole_depth=stack - floor))
+                self.assertIsInstance(found, Err)
+                self.assertEqual(found.error.field, "hole_depth")
+        exact = make_boss(*_defaults(hole_depth=stack - MIN_BLIND_FLOOR_MM))
+        self.assertIsInstance(exact, Ok)
+        self.assertAlmostEqual(
+            exact.value.plate_thickness_mm
+            + exact.value.boss_height_mm
+            - exact.value.hole_depth_mm,
+            MIN_BLIND_FLOOR_MM,
+        )
 
     def test_deny_codes_in_field_order(self):
         cases = (

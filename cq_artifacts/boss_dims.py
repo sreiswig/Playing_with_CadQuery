@@ -18,8 +18,10 @@ diameter must be strictly greater than the hole diameter.
 
 ``hole_depth`` is optional. ``None`` is a through hole. A number is a
 blind hole measured down from the boss top face. A blind hole must be
-strictly positive and strictly shorter than the plate thickness plus
-the boss height, so the floor stays solid.
+strictly positive and must leave a floor of at least
+``MIN_BLIND_FLOOR_MM`` (0.8 mm). That floor is a non-standard FDM/B-rep
+limit, not an ISO dimension. A thinner floor collapses into a through
+hole when the solid is built.
 """
 
 from __future__ import annotations
@@ -42,6 +44,9 @@ DEFAULT_BOSS_HEIGHT_MM = 6.0
 DEFAULT_PLATE_LENGTH_MM = 20.0
 DEFAULT_PLATE_WIDTH_MM = 20.0
 DEFAULT_PLATE_THICKNESS_MM = 3.0
+# Non-standard FDM/B-rep minimum floor under a blind hole. Not ISO.
+# CadQuery turns a thinner remaining floor into a through hole.
+MIN_BLIND_FLOOR_MM = 0.8
 
 Field = Literal[
     "boss_diameter",
@@ -127,12 +132,13 @@ def make_boss(
 
     Size fields are strictly positive and finite. ``hole_depth`` may be
     ``None`` for a through hole. A blind depth is strictly positive and
-    strictly less than the stack height.
+    must leave at least ``MIN_BLIND_FLOOR_MM`` of solid under the hole.
+    The comparison allows 1e-9 mm so an exact 0.8 mm floor is accepted.
 
     The hole is rejected when it is not strictly smaller than the boss
     (``hole_diameter``). The boss is rejected when its circle touches or
-    crosses a plate edge (``boss_diameter``). A blind hole that reaches
-    the bottom face is rejected (``hole_depth``).
+    crosses a plate edge (``boss_diameter``). A blind hole whose floor
+    is thinner than the minimum is rejected (``hole_depth``).
     """
     boss_diameter_mm = _finite_positive("boss_diameter", boss_diameter)
     if isinstance(boss_diameter_mm, Err):
@@ -161,7 +167,7 @@ def make_boss(
     if boss_diameter_mm.value >= length_mm.value or boss_diameter_mm.value >= width_mm.value:
         return Err(BossDeny(BossDenyCode.DOES_NOT_FIT, "boss_diameter", boss_diameter))
     stack = thickness_mm.value + boss_height_mm.value
-    if depth_mm.value is not None and depth_mm.value >= stack:
+    if depth_mm.value is not None and not _blind_floor_ok(stack, depth_mm.value):
         return Err(BossDeny(BossDenyCode.DOES_NOT_FIT, "hole_depth", hole_depth))
 
     return Ok(
@@ -175,6 +181,16 @@ def make_boss(
             depth_mm.value,
         )
     )
+
+
+def _blind_floor_ok(stack_mm: float, hole_depth_mm: float) -> bool:
+    """True when the remaining floor is at least the FDM/B-rep minimum.
+
+    ``1e-9`` mm keeps an exact ``MIN_BLIND_FLOOR_MM`` floor from failing
+    on IEEE-754 rounding. It is not an ISO allowance.
+    """
+    floor_mm = stack_mm - hole_depth_mm
+    return floor_mm >= MIN_BLIND_FLOOR_MM - 1e-9
 
 
 def _optional_depth(value: object) -> Result[float | None, BossDeny]:

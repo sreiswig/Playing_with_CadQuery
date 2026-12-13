@@ -42,8 +42,9 @@ def create_heatset_boss(
     boss leaves a solid floor under the 6.7 mm hole.
 
     The plate is centred on the origin. The boss rises from the +Z
-    face. The hole opens on the boss top face and stops short of the
-    bottom of the plate.
+    face. The hole opens on the boss top face and leaves at least
+    0.8 mm of solid floor, a non-standard FDM/B-rep limit, not an ISO
+    or ruthex dimension.
     """
     sized = make_heatset_boss(
         insert_series,

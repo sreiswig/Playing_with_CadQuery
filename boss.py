@@ -38,7 +38,8 @@ def create_boss(
     extents. The boss rises from the +Z face and is centred on Z.
     ``hole_depth`` defaults to ``None``, a hole through the plate and
     the boss. A number is a blind hole measured down from the boss top
-    face. It must stop short of the bottom face.
+    face. It must leave at least 0.8 mm of solid floor, a non-standard
+    FDM/B-rep limit, not an ISO dimension.
     """
     sized = make_boss(
         boss_diameter,
