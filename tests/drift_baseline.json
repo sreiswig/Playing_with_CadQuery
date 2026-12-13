@@ -179,6 +179,47 @@
       "stl_triangles_max": 14
     },
     {
+      "id": "cylinder",
+      "catalog": {
+        "id": "cylinder",
+        "source": "cylinder.py",
+        "builder": "cylinder:create_cylinder",
+        "units": "mm",
+        "description": "Parametric cylindrical stock. Defaults d=10 mm, h=10 mm (not from a standard).",
+        "files": {
+          "step": "cylinder.step",
+          "stl": "artifacts/cylinder/cylinder.stl"
+        }
+      },
+      "manifest": {
+        "id": "cylinder",
+        "source": "cylinder.py",
+        "builder": "cylinder:create_cylinder",
+        "units": "mm",
+        "description": "Parametric cylindrical stock. Defaults d=10 mm, h=10 mm (not from a standard).",
+        "files": {
+          "step": {
+            "path": "cylinder.step",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/cylinder.step"
+          },
+          "stl": {
+            "path": "artifacts/cylinder/cylinder.stl",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/cylinder/cylinder.stl"
+          }
+        }
+      },
+      "volume_mm3": 785.398163,
+      "bbox_mm": {
+        "xlen": 10.003108,
+        "ylen": 10.0,
+        "zlen": 10.003108
+      },
+      "solid_count": 1,
+      "stl_triangles": 500,
+      "stl_triangles_min": 450,
+      "stl_triangles_max": 550
+    },
+    {
       "id": "through-hole",
       "catalog": {
         "id": "through-hole",
@@ -300,6 +341,88 @@
       "stl_triangles": 528,
       "stl_triangles_min": 475,
       "stl_triangles_max": 581
+    },
+    {
+      "id": "m3-washer",
+      "catalog": {
+        "id": "m3-washer",
+        "source": "m3_washer.py",
+        "builder": "m3_washer:create_m3_washer",
+        "units": "mm",
+        "description": "ISO 7089:2000 M3 plain washer, normal series, product grade A (no chamfer). Envelope OD 7.0 mm (d2 max), bore 3.2 mm (d1 min), thickness 0.55 mm (h max).",
+        "files": {
+          "step": "m3-washer.step",
+          "stl": "artifacts/m3-washer/m3-washer.stl"
+        }
+      },
+      "manifest": {
+        "id": "m3-washer",
+        "source": "m3_washer.py",
+        "builder": "m3_washer:create_m3_washer",
+        "units": "mm",
+        "description": "ISO 7089:2000 M3 plain washer, normal series, product grade A (no chamfer). Envelope OD 7.0 mm (d2 max), bore 3.2 mm (d1 min), thickness 0.55 mm (h max).",
+        "files": {
+          "step": {
+            "path": "m3-washer.step",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/m3-washer.step"
+          },
+          "stl": {
+            "path": "artifacts/m3-washer/m3-washer.stl",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/m3-washer/m3-washer.stl"
+          }
+        }
+      },
+      "volume_mm3": 16.743118,
+      "bbox_mm": {
+        "xlen": 7.002176,
+        "ylen": 7.0,
+        "zlen": 0.552176
+      },
+      "solid_count": 1,
+      "stl_triangles": 1008,
+      "stl_triangles_min": 907,
+      "stl_triangles_max": 1109
+    },
+    {
+      "id": "counterbore",
+      "catalog": {
+        "id": "counterbore",
+        "source": "counterbore.py",
+        "builder": "counterbore:create_counterbore",
+        "units": "mm",
+        "description": "Plate with an M3 SHCS counterbored clearance hole. Pocket is the ISO 4762 head envelope (dk max 5.5 mm, k max 3.0 mm) plus optional CAD/FDM clearance (default 0). Through hole is ISO 273 medium, 3.4 mm. Demo plate 20×20×6 mm is not from a standard.",
+        "files": {
+          "step": "counterbore.step",
+          "stl": "artifacts/counterbore/counterbore.stl"
+        }
+      },
+      "manifest": {
+        "id": "counterbore",
+        "source": "counterbore.py",
+        "builder": "counterbore:create_counterbore",
+        "units": "mm",
+        "description": "Plate with an M3 SHCS counterbored clearance hole. Pocket is the ISO 4762 head envelope (dk max 5.5 mm, k max 3.0 mm) plus optional CAD/FDM clearance (default 0). Through hole is ISO 273 medium, 3.4 mm. Demo plate 20×20×6 mm is not from a standard.",
+        "files": {
+          "step": {
+            "path": "counterbore.step",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/counterbore.step"
+          },
+          "stl": {
+            "path": "artifacts/counterbore/counterbore.stl",
+            "url": "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/counterbore/counterbore.stl"
+          }
+        }
+      },
+      "volume_mm3": 2301.487508,
+      "bbox_mm": {
+        "xlen": 20.0,
+        "ylen": 20.0,
+        "zlen": 6.001383
+      },
+      "solid_count": 1,
+      "stl_triangles": 1024,
+      "stl_triangles_min": 921,
+      "stl_triangles_max": 1127
     },
     {
       "id": "headset-earcup",

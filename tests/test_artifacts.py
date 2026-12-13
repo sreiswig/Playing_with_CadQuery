@@ -29,9 +29,12 @@ COMMITTED_FETCH_FILES = (
     "drone.step",
     "sonic.step",
     "box.step",
+    "cylinder.step",
     "through-hole.step",
     "m3-shcs.step",
     "m3-nut.step",
+    "m3-washer.step",
+    "counterbore.step",
     "headset-earcup.step",
     "headset-headband.step",
     "headset-yoke.step",
@@ -43,9 +46,12 @@ COMMITTED_FETCH_FILES = (
     "artifacts/drone/drone.stl",
     "artifacts/sonic/sonic.stl",
     "artifacts/box/box.stl",
+    "artifacts/cylinder/cylinder.stl",
     "artifacts/through-hole/through-hole.stl",
     "artifacts/m3-shcs/m3-shcs.stl",
     "artifacts/m3-nut/m3-nut.stl",
+    "artifacts/m3-washer/m3-washer.stl",
+    "artifacts/counterbore/counterbore.stl",
     "artifacts/headset-earcup/headset-earcup.stl",
     "artifacts/headset-headband/headset-headband.stl",
     "artifacts/headset-yoke/headset-yoke.stl",
@@ -96,9 +102,12 @@ class ArtifactCatalogTests(unittest.TestCase):
                 "drone",
                 "sonic",
                 "box",
+                "cylinder",
                 "through-hole",
                 "m3-shcs",
                 "m3-nut",
+                "m3-washer",
+                "counterbore",
                 "headset-earcup",
                 "headset-headband",
                 "headset-yoke",
@@ -110,9 +119,12 @@ class ArtifactCatalogTests(unittest.TestCase):
         )
         self.assertIn("sonic", ids)
         self.assertIn("box", ids)
+        self.assertIn("cylinder", ids)
         self.assertIn("through-hole", ids)
         self.assertIn("m3-shcs", ids)
         self.assertIn("m3-nut", ids)
+        self.assertIn("m3-washer", ids)
+        self.assertIn("counterbore", ids)
 
     def test_cli_url_and_path_cat_step(self):
         url = subprocess.run(
@@ -331,6 +343,15 @@ class ArtifactCatalogTests(unittest.TestCase):
     def test_cli_url_path_and_fetch_m3_nut(self):
         self._assert_cli_step_and_stl("m3-nut")
 
+    def test_cli_url_path_and_fetch_cylinder(self):
+        self._assert_cli_step_and_stl("cylinder")
+
+    def test_cli_url_path_and_fetch_m3_washer(self):
+        self._assert_cli_step_and_stl("m3-washer")
+
+    def test_cli_url_path_and_fetch_counterbore(self):
+        self._assert_cli_step_and_stl("counterbore")
+
     def test_cli_url_path_and_fetch_headset_parts(self):
         for model_id in ("headset-earcup", "headset-headband", "headset-yoke", "headset"):
             with self.subTest(model=model_id):
@@ -482,6 +503,24 @@ class ArtifactCatalogTests(unittest.TestCase):
         )
         assert_fetch_url_allowed(
             "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/m3-nut/m3-nut.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/cylinder.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/m3-washer.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/counterbore.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/cylinder/cylinder.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/m3-washer/m3-washer.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/counterbore/counterbore.stl"
         )
         assert_fetch_url_allowed(
             "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/headset.step"

@@ -100,6 +100,7 @@ class CatalogLookupTests(unittest.TestCase):
             "drone": {"step": "drone.step", "stl": "artifacts/drone/drone.stl"},
             "sonic": {"step": "sonic.step", "stl": "artifacts/sonic/sonic.stl"},
             "box": {"step": "box.step", "stl": "artifacts/box/box.stl"},
+            "cylinder": {"step": "cylinder.step", "stl": "artifacts/cylinder/cylinder.stl"},
             "through-hole": {
                 "step": "through-hole.step",
                 "stl": "artifacts/through-hole/through-hole.stl",
@@ -111,6 +112,14 @@ class CatalogLookupTests(unittest.TestCase):
             "m3-nut": {
                 "step": "m3-nut.step",
                 "stl": "artifacts/m3-nut/m3-nut.stl",
+            },
+            "m3-washer": {
+                "step": "m3-washer.step",
+                "stl": "artifacts/m3-washer/m3-washer.stl",
+            },
+            "counterbore": {
+                "step": "counterbore.step",
+                "stl": "artifacts/counterbore/counterbore.stl",
             },
             "headset-earcup": {
                 "step": "headset-earcup.step",

@@ -58,6 +58,20 @@ MODELS: list[dict[str, Any]] = [
         },
     },
     {
+        "id": "cylinder",
+        "source": "cylinder.py",
+        "builder": "cylinder:create_cylinder",
+        "units": "mm",
+        "description": (
+            "Parametric cylindrical stock. Defaults d=10 mm, h=10 mm "
+            "(not from a standard)."
+        ),
+        "files": {
+            "step": "cylinder.step",
+            "stl": "artifacts/cylinder/cylinder.stl",
+        },
+    },
+    {
         "id": "through-hole",
         "source": "through_hole.py",
         "builder": "through_hole:create_through_hole",
@@ -97,6 +111,37 @@ MODELS: list[dict[str, Any]] = [
         "files": {
             "step": "m3-nut.step",
             "stl": "artifacts/m3-nut/m3-nut.stl",
+        },
+    },
+    {
+        "id": "m3-washer",
+        "source": "m3_washer.py",
+        "builder": "m3_washer:create_m3_washer",
+        "units": "mm",
+        "description": (
+            "ISO 7089:2000 M3 plain washer, normal series, product grade A "
+            "(no chamfer). Envelope OD 7.0 mm (d2 max), bore 3.2 mm (d1 min), "
+            "thickness 0.55 mm (h max)."
+        ),
+        "files": {
+            "step": "m3-washer.step",
+            "stl": "artifacts/m3-washer/m3-washer.stl",
+        },
+    },
+    {
+        "id": "counterbore",
+        "source": "counterbore.py",
+        "builder": "counterbore:create_counterbore",
+        "units": "mm",
+        "description": (
+            "Plate with an M3 SHCS counterbored clearance hole. Pocket is the "
+            "ISO 4762 head envelope (dk max 5.5 mm, k max 3.0 mm) plus optional "
+            "CAD/FDM clearance (default 0). Through hole is ISO 273 medium, "
+            "3.4 mm. Demo plate 20×20×6 mm is not from a standard."
+        ),
+        "files": {
+            "step": "counterbore.step",
+            "stl": "artifacts/counterbore/counterbore.stl",
         },
     },
     {
