@@ -41,6 +41,9 @@ _REQUIRED_MODELS = (
     "m3-nut",
     "m3-washer",
     "counterbore",
+    "plate",
+    "boss",
+    "heatset-boss",
     "headset-earcup",
     "headset-headband",
     "headset-yoke",
@@ -476,6 +479,119 @@ class BuildSmokeTests(unittest.TestCase):
         self.assertTrue(nut.isInside((1.55, 0, 1.2)))
         self.assertTrue(screw.isInside((1.45, 0, -2.0)))
         self.assertFalse(screw.isInside((1.55, 0, -2.0)))
+
+    def test_plate_matches_demo_envelope(self):
+        from cq_artifacts.outcome import Ok
+        from cq_artifacts.plate_dims import make_plate
+        from cq_artifacts.plate_dims import volume_mm3 as plate_volume
+        from plate import create_plate
+
+        spec = make_plate(40, 40, 4, 2, 2, 20, 20, 3.4)
+        self.assertIsInstance(spec, Ok)
+        plate = self._shape(create_plate())
+        self._assert_envelope(plate, plate_volume(spec.value), (40.0, 40.0, 4.0))
+        self.assertAlmostEqual(plate.Center().x, 0.0, places=6)
+        self.assertAlmostEqual(plate.Center().y, 0.0, places=6)
+        self.assertAlmostEqual(plate.Center().z, 0.0, places=6)
+        # Holes at (±10, ±10), radius 1.7. Plate half-thickness is 2.
+        self.assertFalse(plate.isInside((10, 10, 0)))
+        self.assertFalse(plate.isInside((11.5, 10, 0)))
+        self.assertTrue(plate.isInside((11.9, 10, 0)))
+        self.assertFalse(plate.isInside((-10, -10, 0)))
+        self.assertTrue(plate.isInside((0, 0, 0)))
+        self.assertTrue(plate.isInside((0, 0, 1.8)))
+        self.assertFalse(plate.isInside((0, 0, 2.2)))
+
+    def test_boss_matches_demo_envelope(self):
+        from cq_artifacts.boss_dims import make_boss
+        from cq_artifacts.boss_dims import volume_mm3 as boss_volume
+        from cq_artifacts.outcome import Ok
+        from boss import create_boss
+
+        spec = make_boss(8, 6, 3.4, 20, 20, 3, None)
+        self.assertIsInstance(spec, Ok)
+        boss = self._shape(create_boss())
+        self._assert_envelope(boss, boss_volume(spec.value), (20.0, 20.0, 9.0))
+        self.assertAlmostEqual(boss.Center().x, 0.0, places=6)
+        self.assertAlmostEqual(boss.Center().y, 0.0, places=6)
+        # Through hole radius 1.7. Boss radius 4. Plate top is z=1.5, boss top is z=7.5.
+        self.assertFalse(boss.isInside((0, 0, 0)))
+        self.assertFalse(boss.isInside((0, 0, 7.2)))
+        self.assertFalse(boss.isInside((0, 0, -1.2)))
+        self.assertFalse(boss.isInside((1.5, 0, 4.0)))
+        self.assertTrue(boss.isInside((1.9, 0, 4.0)))
+        self.assertTrue(boss.isInside((3.4, 0, 7.2)))
+        self.assertTrue(boss.isInside((3.8, 0, 7.2)))
+        self.assertFalse(boss.isInside((4.2, 0, 4.0)))
+        self.assertTrue(boss.isInside((4.2, 0, 0.0)))
+        self.assertTrue(boss.isInside((9.8, 0, 0.0)))
+        self.assertFalse(boss.isInside((10.2, 0, 0.0)))
+
+        blind_spec = make_boss(8, 6, 3.4, 20, 20, 3, 5)
+        self.assertIsInstance(blind_spec, Ok)
+        blind = self._shape(create_boss(hole_depth=5))
+        self._assert_envelope(blind, boss_volume(blind_spec.value), (20.0, 20.0, 9.0))
+        # Blind floor is z=2.5 (top 7.5 minus depth 5).
+        self.assertFalse(blind.isInside((0, 0, 6.0)))
+        self.assertTrue(blind.isInside((0, 0, 2.2)))
+        self.assertTrue(blind.isInside((0, 0, 0.0)))
+
+    def test_heatset_boss_matches_ruthex_envelope(self):
+        from cq_artifacts.heatset_boss_dims import make_heatset_boss
+        from cq_artifacts.heatset_boss_dims import volume_mm3 as heatset_volume
+        from cq_artifacts.outcome import Ok
+        from heatset_boss import create_heatset_boss
+
+        spec = make_heatset_boss("ruthex-m3x5.7", 7.2, 7.0, 4.0, 6.7, 20, 20, 3)
+        self.assertIsInstance(spec, Ok)
+        boss = self._shape(create_heatset_boss())
+        self._assert_envelope(boss, heatset_volume(spec.value), (20.0, 20.0, 10.0))
+        self.assertAlmostEqual(boss.Center().x, 0.0, places=6)
+        self.assertAlmostEqual(boss.Center().y, 0.0, places=6)
+        # Hole radius 2.0, floor z=1.8, boss radius 3.6, top z=8.5.
+        # Knurl radius is 2.3, so r=2.15 is material inside that circle.
+        self.assertFalse(boss.isInside((0, 0, 5.0)))
+        self.assertFalse(boss.isInside((1.8, 0, 5.0)))
+        self.assertTrue(boss.isInside((2.15, 0, 5.0)))
+        self.assertTrue(boss.isInside((3.45, 0, 5.0)))
+        self.assertFalse(boss.isInside((3.8, 0, 5.0)))
+        self.assertFalse(boss.isInside((0, 0, 1.95)))
+        self.assertTrue(boss.isInside((0, 0, 1.65)))
+        self.assertTrue(boss.isInside((0, 0, 0.0)))
+        self.assertTrue(boss.isInside((9.8, 0, 0.0)))
+        self.assertFalse(boss.isInside((10.2, 0, 0.0)))
+
+    def test_plate_boss_and_heatset_mates(self):
+        from boss import create_boss
+        from heatset_boss import create_heatset_boss
+        from m3_shcs import create_m3_shcs
+        from plate import create_plate
+
+        screw = self._shape(create_m3_shcs())
+        plate = self._shape(create_plate())
+        boss = self._shape(create_boss())
+        heatset = self._shape(create_heatset_boss())
+
+        # Shank radius 1.5 clears the 3.4 mm holes (radius 1.7).
+        self.assertTrue(screw.isInside((1.45, 0, -2.0)))
+        self.assertFalse(plate.isInside((11.45, 10, 0.0)))
+        self.assertFalse(plate.isInside((11.55, 10, 0.0)))
+        self.assertTrue(plate.isInside((11.85, 10, 0.0)))
+        self.assertFalse(boss.isInside((1.45, 0, 0.0)))
+        self.assertFalse(boss.isInside((1.55, 0, 0.0)))
+        self.assertTrue(boss.isInside((1.85, 0, 0.0)))
+
+        # Washer OD radius 3.5 sits on the 8 mm boss (radius 4) and covers the hole.
+        self.assertTrue(boss.isInside((3.35, 0, 7.2)))
+        self.assertFalse(boss.isInside((1.45, 0, 7.2)))
+        self.assertTrue(boss.isInside((3.7, 0, 7.2)))
+
+        # Install hole radius 2.0 is inside the 2.3 mm knurl radius.
+        # The 0.05 mm lead-in gap is asserted in the pure-Python mate test.
+        self.assertFalse(heatset.isInside((1.8, 0, 5.0)))
+        self.assertTrue(heatset.isInside((2.15, 0, 5.0)))
+        self.assertTrue(heatset.isInside((3.45, 0, 5.0)))
+        self.assertTrue(heatset.isInside((0, 0, 1.65)))
 
     def _shape(self, workplane):
         import cadquery as cq

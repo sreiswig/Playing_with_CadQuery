@@ -35,6 +35,9 @@ COMMITTED_FETCH_FILES = (
     "m3-nut.step",
     "m3-washer.step",
     "counterbore.step",
+    "plate.step",
+    "boss.step",
+    "heatset-boss.step",
     "headset-earcup.step",
     "headset-headband.step",
     "headset-yoke.step",
@@ -52,6 +55,9 @@ COMMITTED_FETCH_FILES = (
     "artifacts/m3-nut/m3-nut.stl",
     "artifacts/m3-washer/m3-washer.stl",
     "artifacts/counterbore/counterbore.stl",
+    "artifacts/plate/plate.stl",
+    "artifacts/boss/boss.stl",
+    "artifacts/heatset-boss/heatset-boss.stl",
     "artifacts/headset-earcup/headset-earcup.stl",
     "artifacts/headset-headband/headset-headband.stl",
     "artifacts/headset-yoke/headset-yoke.stl",
@@ -108,6 +114,9 @@ class ArtifactCatalogTests(unittest.TestCase):
                 "m3-nut",
                 "m3-washer",
                 "counterbore",
+                "plate",
+                "boss",
+                "heatset-boss",
                 "headset-earcup",
                 "headset-headband",
                 "headset-yoke",
@@ -125,6 +134,9 @@ class ArtifactCatalogTests(unittest.TestCase):
         self.assertIn("m3-nut", ids)
         self.assertIn("m3-washer", ids)
         self.assertIn("counterbore", ids)
+        self.assertIn("plate", ids)
+        self.assertIn("boss", ids)
+        self.assertIn("heatset-boss", ids)
 
     def test_cli_url_and_path_cat_step(self):
         url = subprocess.run(
@@ -352,6 +364,15 @@ class ArtifactCatalogTests(unittest.TestCase):
     def test_cli_url_path_and_fetch_counterbore(self):
         self._assert_cli_step_and_stl("counterbore")
 
+    def test_cli_url_path_and_fetch_plate(self):
+        self._assert_cli_step_and_stl("plate")
+
+    def test_cli_url_path_and_fetch_boss(self):
+        self._assert_cli_step_and_stl("boss")
+
+    def test_cli_url_path_and_fetch_heatset_boss(self):
+        self._assert_cli_step_and_stl("heatset-boss")
+
     def test_cli_url_path_and_fetch_headset_parts(self):
         for model_id in ("headset-earcup", "headset-headband", "headset-yoke", "headset"):
             with self.subTest(model=model_id):
@@ -521,6 +542,24 @@ class ArtifactCatalogTests(unittest.TestCase):
         )
         assert_fetch_url_allowed(
             "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/counterbore/counterbore.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/plate.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/boss.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/heatset-boss.step"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/plate/plate.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/boss/boss.stl"
+        )
+        assert_fetch_url_allowed(
+            "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/artifacts/heatset-boss/heatset-boss.stl"
         )
         assert_fetch_url_allowed(
             "https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/main/headset.step"

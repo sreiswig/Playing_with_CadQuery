@@ -1,6 +1,6 @@
 # Mechanical catalog v0.1
 
-Ranked roadmap of parametric FDM+CadQuery parts for this repo. **box**, **cylinder**, **through-hole**, **m3-shcs**, **m3-nut**, **m3-washer**, and **counterbore** are implemented; later rows are planned builds.
+Ranked roadmap of parametric FDM+CadQuery parts for this repo. **box**, **cylinder**, **through-hole**, **m3-shcs**, **m3-nut**, **m3-washer**, **counterbore**, **plate**, **boss**, and **heatset-boss** are implemented; later rows are planned builds.
 
 ## Rules
 
@@ -11,7 +11,7 @@ Ranked roadmap of parametric FDM+CadQuery parts for this repo. **box**, **cylind
 - **Cite specs** in notes (ISO / DIN / McMaster / Misumi / Gates as applicable).
 - **Packaging** matches existing models (**cat** / **drone** / **sonic**): register in `cq_artifacts/catalog.py` `MODELS`, commit STEP at repo root and STL under `artifacts/<id>/`, refresh `artifacts/manifest.json`.
 - **Fetch allowlist:** `https://raw.githubusercontent.com/sreiswig/Playing_with_CadQuery/` only (see `cq_artifacts/fetch.py`).
-- **Build next:** **plate** (rank 8).
+- **Build next:** **standoff-m3** (rank 11).
 
 ## Ranked list (v0.1)
 
@@ -24,9 +24,9 @@ Ranked roadmap of parametric FDM+CadQuery parts for this repo. **box**, **cylind
 | 5 | m3-nut | M3 hex nut | 1 | style 1 | ISO 4032 envelope s max 5.5 / m max 2.4; bore da min 3.0; M3×0.5 ISO 262; regular hex of s max (wider than e min 6.01); no chamfer, no thread helix |
 | 6 | m3-washer | M3 washer | 1 | series | ISO 7089:2000 Table 1 normal series grade A; envelope d2 max 7.0 / h max 0.55 / d1 min 3.2; no chamfer |
 | 7 | counterbore | SHCS counterbore | 2 | L, W, t, hole position, clearance | ISO 4762 dk max 5.5 / k max 3.0 pocket + ISO 273 3.4 mm hole; radial/depth clearance is a CAD/FDM parameter (default 0); DIN 974-1 is machined shop CB only; demo plate 20×20×6 mm is not from a standard |
-| 8 | plate | plate | 2 | L,W,t,hole grid | printable |
-| 9 | boss | boss | 2 | d,h,hole | pad on plate |
-| 10 | heatset-boss | heat-set boss | 2 | insert series | McMaster 94180 / ruthex M3-short |
+| 8 | plate | plate | 2 | L,W,t,hole grid | ISO 273:1979 medium (M3=3.4 mm) centred grid. Demo plate 40×40×4 mm, 2×2 at 20 mm pitch, is not from a standard |
+| 9 | boss | boss | 2 | d,h,hole | ISO 273:1979 medium (M3=3.4 mm) centred hole. Demo boss 8 mm diameter by 6 mm tall seats an ISO 7089:2000 d2 max 7.0 mm washer. Demo plate 20×20×3 mm and the boss size are not from a standard. Default hole is through |
+| 10 | heatset-boss | heat-set boss | 2 | insert series | ruthex RX-M3x5.7 supplier reference (not ISO; not ruthex M3x5x4 VORON, which uses a 4.4 mm hole). M3×0.5 ISO 262 thread not modeled. D1 knurl 4.6 and D2 lead-in 3.9 are not modeled. Install hole d3 4.0, blind depth L+1.0=6.7 (L=5.7), min wall W 1.6 so min OD 7.2. Demo plate 20×20×3 mm and boss height 7.0 mm are not from a standard |
 | 11 | standoff-m3 | M3 hex standoff | 3 | length,sex | McMaster hex standoff (NOT DIN 6334) |
 | 12 | dowel-pin | dowel pin | 3 | d,L,fit | ISO 2338 |
 | 13 | bushing | flange bushing | 3 | ID,OD,L | ISO 4379 |
@@ -61,8 +61,11 @@ Ranked roadmap of parametric FDM+CadQuery parts for this repo. **box**, **cylind
 | m3-nut | Implemented (`m3_nut.py` / `create_m3_nut`) |
 | m3-washer | Implemented (`m3_washer.py` / `create_m3_washer`) |
 | counterbore | Implemented (`counterbore.py` / `create_counterbore`) |
+| plate | Implemented (`plate.py` / `create_plate`) |
+| boss | Implemented (`boss.py` / `create_boss`) |
+| heatset-boss | Implemented (`heatset_boss.py` / `create_heatset_boss`) |
 | all others | Planned — do not invent ISO dimensions when implementing |
 
-The **headset** shell kit (`headset.py`) is a product model, not a row in the ranked list. Its enclosure fasteners reuse **m3-shcs** and the 3.4 mm **through-hole** diameter. The **bottle rack** (`bottle_rack.py`) is also a product model, not a ranked row. Next ranked part is **plate**.
+The **headset** shell kit (`headset.py`) is a product model, not a row in the ranked list. Its enclosure fasteners reuse **m3-shcs** and the 3.4 mm **through-hole** diameter. The **bottle rack** (`bottle_rack.py`) is also a product model, not a ranked row. Next ranked part is **standoff-m3**.
 
 See [AGENTS.md](../AGENTS.md) for export/fetch conventions.

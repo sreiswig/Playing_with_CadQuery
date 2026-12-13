@@ -121,6 +121,18 @@ class CatalogLookupTests(unittest.TestCase):
                 "step": "counterbore.step",
                 "stl": "artifacts/counterbore/counterbore.stl",
             },
+            "plate": {
+                "step": "plate.step",
+                "stl": "artifacts/plate/plate.stl",
+            },
+            "boss": {
+                "step": "boss.step",
+                "stl": "artifacts/boss/boss.stl",
+            },
+            "heatset-boss": {
+                "step": "heatset-boss.step",
+                "stl": "artifacts/heatset-boss/heatset-boss.stl",
+            },
             "headset-earcup": {
                 "step": "headset-earcup.step",
                 "stl": "artifacts/headset-earcup/headset-earcup.stl",
