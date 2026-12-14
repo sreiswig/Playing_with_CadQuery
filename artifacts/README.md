@@ -4,7 +4,8 @@
 
 STEP files currently live at the repo root (`cat.step`, `drone.step`, `sonic.step`,
 `box.step`, `cylinder.step`, `through-hole.step`, `m3-shcs.step`,
-`m3-nut.step`, `m3-washer.step`, `counterbore.step`,
+`m3-nut.step`, `m3-washer.step`, `counterbore.step`, `plate.step`,
+`boss.step`, `heatset-boss.step`,
 `headset-earcup.step`, `headset-headband.step`, `headset-yoke.step`,
 `headset.step`, `bottle-rack-guide.step`, `bottle-rack-gate.step`,
 `bottle-rack.step`) so existing links keep working.

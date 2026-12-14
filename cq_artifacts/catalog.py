@@ -145,6 +145,55 @@ MODELS: list[dict[str, Any]] = [
         },
     },
     {
+        "id": "plate",
+        "source": "plate.py",
+        "builder": "plate:create_plate",
+        "units": "mm",
+        "description": (
+            "Parametric mounting plate with a centred grid of ISO 273:1979 "
+            "medium-series M3 clearance holes (3.4 mm). Demo plate 40×40×4 mm "
+            "with a 2×2 grid at 20 mm pitch is not from a standard."
+        ),
+        "files": {
+            "step": "plate.step",
+            "stl": "artifacts/plate/plate.stl",
+        },
+    },
+    {
+        "id": "boss",
+        "source": "boss.py",
+        "builder": "boss:create_boss",
+        "units": "mm",
+        "description": (
+            "Cylindrical mounting boss on a rectangular plate with a centred "
+            "ISO 273:1979 medium-series M3 clearance hole (3.4 mm). Demo boss "
+            "is 8 mm diameter by 6 mm tall so an ISO 7089 M3 washer "
+            "(d2 max 7.0 mm) seats on the top face. Demo plate 20×20×3 mm "
+            "and the boss size are not from a standard. The default hole is through."
+        ),
+        "files": {
+            "step": "boss.step",
+            "stl": "artifacts/boss/boss.stl",
+        },
+    },
+    {
+        "id": "heatset-boss",
+        "source": "heatset_boss.py",
+        "builder": "heatset_boss:create_heatset_boss",
+        "units": "mm",
+        "description": (
+            "FDM heat-set insert boss for a ruthex RX-M3x5.7 insert "
+            "(supplier reference, not an ISO standard). Installation hole "
+            "4.0 mm, blind depth 6.7 mm, boss diameter 7.2 mm. The M3×0.5 "
+            "thread, knurl, and lead-in are not modeled. Demo plate "
+            "20×20×3 mm and boss height 7.0 mm are not from a standard."
+        ),
+        "files": {
+            "step": "heatset-boss.step",
+            "stl": "artifacts/heatset-boss/heatset-boss.stl",
+        },
+    },
+    {
         "id": "headset-earcup",
         "source": "headset.py",
         "builder": "headset:create_headset_earcup",
